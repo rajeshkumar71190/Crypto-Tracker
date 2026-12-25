@@ -2,60 +2,90 @@
 //  ContentView.swift
 //  Crypto
 //
-//  Created by Rajeshkumar Rajendran on 12/16/26.
-//
 
 import SwiftUI
 import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
-
+    @State private var homeViewModel: HomeViewModel
+    @State private var portfolioDataStore: PortfolioDataStore
+    @State private var coordinator = Coordinator()
+    @State private var statisticsViewModel: StatisticsViewModel
+    let appDependencies: AppDependencies
+    
+    var navigationTitle: String {
+        switch coordinator.tab {
+        case .livePrices:
+            "Live Prices"
+        case .portfolio:
+            "Portfolio"
+        }
+    }
+    
+    init(appDependencies: AppDependencies) {
+        self.appDependencies = appDependencies
+        
+        let coinDataStore = CoinDataStore(coinDataService: appDependencies.coinDataService)
+        let portfolioDataStore = PortfolioDataStore(coinDataService: appDependencies.coinDataService,
+                                                    portfolioDataService: appDependencies.portfolioDataService)
+        _portfolioDataStore = .init(initialValue: portfolioDataStore)
+        _homeViewModel = .init(initialValue: HomeViewModel(coinDataStore: coinDataStore))
+        _statisticsViewModel = .init(initialValue: StatisticsViewModel(marketDataService: appDependencies.marketDataService,
+                                                                       portfolioDataStore: portfolioDataStore))
+    }
+    
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
+        VStack {
+            StatsView(statsViewModel: statisticsViewModel, selectedTab: coordinator.tab)
+            
+            TabView(selection: $coordinator.tab) {
+                Tab("Live Prices", systemImage: "chart.xyaxis.line", value: Coordinator.Tab.livePrices) {
+                    HomeView(coordinator: coordinator, homeViewModel: homeViewModel)
                 }
-                .onDelete(perform: deleteItems)
+                
+                Tab("Portfolio", systemImage: "briefcase", value: Coordinator.Tab.portfolio) {
+                    PortfolioView(coordinator: coordinator, portfolioDataStore: portfolioDataStore)
+                }
             }
+            .navigationTitle(navigationTitle)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
+                navigationButtons
             }
-        } detail: {
-            Text("Select an item")
         }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
+        .sheet(item: $coordinator.sheet) { sheet in
+            switch sheet {
+            case .settings:
+                SettingsView()
+            case .editPortfolio:
+                EditPortfolioView(coinDataStore: homeViewModel.coinDataStore, portfolioDataStore: portfolioDataStore)
+            }
         }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+        .navigationDestination(item: $coordinator.route) { route in
+            if case .coinDetail(let coin) = route {
+                CoinDetailView(coin: coin, coinDetailDataService: appDependencies.coinDetailDataService)
             }
         }
     }
-}
+    
+    @ViewBuilder
+    private var navigationButtons: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                coordinator.present(.settings)
+            } label: {
+                Image(systemName: "info")
+            }
 
-#Preview {
-    ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+        }
+        if coordinator.tab == .portfolio {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    coordinator.present(.editPortfolio)
+                } label: {
+                    Image(systemName: "plus")
+                }
+
+            }
+        }
+    }
 }

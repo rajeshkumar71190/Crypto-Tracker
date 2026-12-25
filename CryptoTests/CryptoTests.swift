@@ -2,8 +2,6 @@
 //  CryptoTests.swift
 //  CryptoTests
 //
-//  Created by Rajeshkumar Rajendran on 12/16/26.
-//
 
 import Testing
 @testable import Crypto

@@ -2,31 +2,37 @@
 //  CryptoApp.swift
 //  Crypto
 //
-//  Created by Rajeshkumar Rajendran on 12/16/26.
-//
 
 import SwiftUI
 import SwiftData
 
+
+// TODO: Pagination
+// TODO: Image caching
 @main
 struct CryptoApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+    @State private var showLaunchView: Bool = true
+    @State var appDependencies = AppDependencies()
+    
+    init() {
+        let appearance = UINavigationBar.appearance()
+        appearance.largeTitleTextAttributes = [.foregroundColor: UIColor(Color.theme.accent)]
+        appearance.titleTextAttributes = [.foregroundColor: UIColor(Color.theme.accent)]
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ZStack {
+                NavigationStack {
+                    ContentView(appDependencies: appDependencies)
+                }
+                if showLaunchView {
+                    LaunchView(showLaunchView: $showLaunchView)
+                        .transition(.opacity)
+                }
+            }
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(appDependencies.container)
     }
 }
+

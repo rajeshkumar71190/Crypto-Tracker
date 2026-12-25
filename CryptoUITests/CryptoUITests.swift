@@ -2,8 +2,6 @@
 //  CryptoUITests.swift
 //  CryptoUITests
 //
-//  Created by Rajeshkumar Rajendran on 12/16/26.
-//
 
 import XCTest
 
