@@ -10,7 +10,7 @@ nonisolated enum CoinEndpoint {
     case markets
     case global
     case coinDetails(id: String)
-    case marketChrat(id: String)
+    case marketChart(id: String)
 
     var path: String {
         switch self {
@@ -22,7 +22,7 @@ nonisolated enum CoinEndpoint {
             "/global"
         case .coinDetails(id: let id):
             "/coins/\(id)"
-        case .marketChrat(id: let id):
+        case .marketChart(id: let id):
             "/coins/\(id)/market_chart"
         }
     }

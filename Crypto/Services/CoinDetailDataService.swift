@@ -31,7 +31,7 @@ nonisolated struct CoinDetailDataService: CoinDetailDataServiceProtocol {
     
     func getCoinChartDetails(for id: String, range: ChartRange) async throws -> CoinChartDetailModel {
         let url = try URLBuilder()
-            .path(.marketChrat(id: id))
+            .path(.marketChart(id: id))
             .query("vs_currency", value: Configuration.currencyCode)
             .query("days", value: range.days)
             .build()
