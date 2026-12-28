@@ -7,19 +7,23 @@ import SwiftUI
 
 struct CoinDetailView: View {
     @State private var coinDetailViewModel: CoinDetailViewModel
+    private let coinDetailDataService: any CoinDetailDataServiceProtocol
     private let columns: [GridItem] = [GridItem(.flexible()), GridItem(.flexible())]
     private let spacing: CGFloat = 30
     @State private var expandDescription: Bool = false
     
     init(coin: CoinModel, coinDetailDataService: any CoinDetailDataServiceProtocol) {
+        self.coinDetailDataService = coinDetailDataService
         _coinDetailViewModel = .init(initialValue: CoinDetailViewModel(coin: coin, coinDetailDataService: coinDetailDataService))
     }
     
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack {
-                Text("")
-                    .frame(height: 200)
+                CoinDetailChartView(coinID: coinDetailViewModel.coin.id, coinDetailDataService: coinDetailDataService)
+                    .containerRelativeFrame(.vertical) { height, _ in
+                        height / 3
+                    }
                 overviewTitleView
                 Divider()
                 desciptionView

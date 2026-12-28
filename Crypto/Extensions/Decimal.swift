@@ -17,6 +17,12 @@ extension FormatStyle where Self == Decimal.FormatStyle.Currency {
             .notation(.compactName)
             .precision(.fractionLength(0...1))
     }
+    
+    static func compactPrice(code: String) -> Self {
+        .currency(code: code)
+            .notation(.compactName)
+            .precision(.significantDigits(1...4))
+    }
 }
 
 extension FormatStyle where Self == FloatingPointFormatStyle<Double>.Percent {

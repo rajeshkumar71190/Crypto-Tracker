@@ -9,6 +9,7 @@ import Foundation
 
 nonisolated protocol CoinDetailDataServiceProtocol {
     func getCoinDetails(for id: String) async throws -> CoinDetailModel
+    func getCoinChartDetails(for id: String, range: ChartRange) async throws -> CoinChartDetailModel
 }
 
 nonisolated struct CoinDetailDataService: CoinDetailDataServiceProtocol {
@@ -23,6 +24,16 @@ nonisolated struct CoinDetailDataService: CoinDetailDataServiceProtocol {
             .query("community_data", value: "false")
             .query("developer_data", value: "false")
             .query("sparkline", value: "false")
+            .build()
+        let request = URLRequest(url: url)
+        return try await apiClient.send(request)
+    }
+    
+    func getCoinChartDetails(for id: String, range: ChartRange) async throws -> CoinChartDetailModel {
+        let url = try URLBuilder()
+            .path(.marketChrat(id: id))
+            .query("vs_currency", value: Configuration.currencyCode)
+            .query("days", value: range.days)
             .build()
         let request = URLRequest(url: url)
         return try await apiClient.send(request)

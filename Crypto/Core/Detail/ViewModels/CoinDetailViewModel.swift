@@ -11,7 +11,7 @@ import Foundation
 final class CoinDetailViewModel {
     let coin: CoinModel
     private let coinDetailDataService: any CoinDetailDataServiceProtocol
-    var coinDetail: CoinDetailModel?
+    private(set) var coinDetail: CoinDetailModel?
     private(set) var overviewStatistics: [StatisticModel] = []
     private var additionalCoinStatistics: [StatisticModel] = []
     private var additionalCoinDetailStatistics: [StatisticModel] = []
@@ -34,7 +34,7 @@ final class CoinDetailViewModel {
             print(error.localizedDescription)
         }
     }
-    
+
     private func prepareOverviewStatistics() {
         let priceStat = StatisticModel(title: "Current Price", value: .currency(coin.currentPrice), percentageChange: coin.priceChangePercentage24HDecimal)
         let marketCapStat = StatisticModel(title: "Market Capitalization", value: .currency(coin.marketCap), percentageChange: coin.marketCapChangePercentage24HDecimal)
